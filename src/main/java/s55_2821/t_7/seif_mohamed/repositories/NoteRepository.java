@@ -2,6 +2,8 @@ package s55_2821.t_7.seif_mohamed.repositories;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Repository;
 import org.springframework.web.server.ResponseStatusException;
@@ -35,7 +37,7 @@ public class NoteRepository {
         }
         this.jsonFile = resolvedJsonFile;
 
-        ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
+        ObjectMapper objectMapper = createObjectMapper();
         try {
             this.notes = objectMapper.readValue(inputStream, new TypeReference<List<Note>>() {});
         } catch (Exception e) {
@@ -44,6 +46,13 @@ public class NoteRepository {
                     "Unable to parse notes.json",
                     e);
         }
+    }
+
+    private ObjectMapper createObjectMapper() {
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.registerModule(new JavaTimeModule());
+        mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+        return mapper;
     }
 
     public List<Note> findAll() {
@@ -77,7 +86,7 @@ public class NoteRepository {
         }
         notes.add(note);
         try {
-            new ObjectMapper().findAndRegisterModules().writeValue(jsonFile, notes);
+            createObjectMapper().writeValue(jsonFile, notes);
         } catch (Exception e) {
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
@@ -95,10 +104,9 @@ public class NoteRepository {
         if (updated.getTitle() != null) note.setTitle(updated.getTitle());
         if (updated.getContent() != null) note.setContent(updated.getContent());
         if (updated.getUserId() != null) note.setUserId(updated.getUserId());
-        if (updated.getCreatedAt() != null) note.setCreatedAt(updated.getCreatedAt());
 
         try {
-            new ObjectMapper().findAndRegisterModules().writeValue(jsonFile, notes);
+            createObjectMapper().writeValue(jsonFile, notes);
         } catch (Exception e) {
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
@@ -113,7 +121,7 @@ public class NoteRepository {
         boolean removed = notes.removeIf(n -> id != null && id.equals(n.getId()));
         if (removed) {
             try {
-                new ObjectMapper().findAndRegisterModules().writeValue(jsonFile, notes);
+                createObjectMapper().writeValue(jsonFile, notes);
             } catch (Exception e) {
                 throw new ResponseStatusException(
                         HttpStatus.INTERNAL_SERVER_ERROR,

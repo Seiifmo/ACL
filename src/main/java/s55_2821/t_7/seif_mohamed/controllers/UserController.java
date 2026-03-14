@@ -1,6 +1,6 @@
 package s55_2821.t_7.seif_mohamed.controllers;
 
-import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import s55_2821.t_7.seif_mohamed.models.Note;
 import s55_2821.t_7.seif_mohamed.models.User;
@@ -31,6 +31,11 @@ public class UserController {
         return userService.getUserById(id);
     }
 
+    @GetMapping("/search")
+    public User getUserByUsername(@RequestParam String username) {
+        return userService.getUserByUsername(username);
+    }
+
     @PostMapping
     public User createUser(@RequestBody User user) {
         return userService.createUser(user);
@@ -42,14 +47,9 @@ public class UserController {
     }
 
     @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteUser(@PathVariable String id) {
+    public ResponseEntity<Void> deleteUser(@PathVariable String id) {
         userService.deleteUser(id);
-    }
-
-    @GetMapping("/search")
-    public User searchByUsername(@RequestParam String username) {
-        return userService.getUserByUsername(username);
+        return ResponseEntity.ok().build();
     }
 
     @GetMapping("/{id}/notes")

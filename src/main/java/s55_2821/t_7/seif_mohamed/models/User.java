@@ -11,8 +11,6 @@ public class User {
     private LocalDateTime createdAt;
 
     public User() {
-        this.id = UUID.randomUUID().toString();
-        this.createdAt = LocalDateTime.now();
     }
 
     public User(String username, String email) {
@@ -23,10 +21,10 @@ public class User {
     }
 
     public User(String id, String username, String email, LocalDateTime createdAt) {
-        this.id = id != null ? id : UUID.randomUUID().toString();
+        this.id = id;
         this.username = username;
         this.email = email;
-        this.createdAt = createdAt != null ? createdAt : LocalDateTime.now();
+        this.createdAt = createdAt;
     }
 
     public String getId() {

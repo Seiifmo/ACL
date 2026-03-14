@@ -1,6 +1,6 @@
 package s55_2821.t_7.seif_mohamed.controllers;
 
-import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import s55_2821.t_7.seif_mohamed.models.Note;
 import s55_2821.t_7.seif_mohamed.services.NoteService;
@@ -27,14 +27,14 @@ public class NoteController {
         return noteService.getNoteById(id);
     }
 
+    @GetMapping("/search")
+    public Note getNotesByTitle(@RequestParam String title) {
+        return noteService.getNotesByTitle(title);
+    }
+
     @PostMapping
     public Note createNote(@RequestBody Note note) {
         return noteService.createNote(note);
-    }
-
-    @GetMapping("/search")
-    public List<Note> searchByTitle(@RequestParam String title) {
-        return noteService.getNotesByTitle(title);
     }
 
     @PutMapping("/{id}")
@@ -43,8 +43,8 @@ public class NoteController {
     }
 
     @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteNote(@PathVariable String id) {
+    public ResponseEntity<Void> deleteNote(@PathVariable String id) {
         noteService.deleteNote(id);
+        return ResponseEntity.ok().build();
     }
 }

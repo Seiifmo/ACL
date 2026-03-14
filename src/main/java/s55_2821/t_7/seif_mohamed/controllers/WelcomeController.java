@@ -7,14 +7,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class WelcomeController {
 
-    @Value("${USER_NAME:Seif_Mohamed_Local}")
-    private String userName;
+    @Value("${USER_NAME}")
+    private String USER_NAME;
 
-    @Value("${ID:55_2821}")
-    private String id;
+    @Value("${ID}")
+    private String ID;
 
     @GetMapping("/welcome")
     public String welcome() {
-        return "Hello " + userName + " " + id + ", from Notes API";
+        return "Hello " + USER_NAME + " " + ID + ", from Notes API";
     }
 }

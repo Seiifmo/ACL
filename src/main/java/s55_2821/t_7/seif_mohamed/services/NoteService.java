@@ -1,5 +1,6 @@
 package s55_2821.t_7.seif_mohamed.services;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -15,6 +16,12 @@ public class NoteService {
     private final NoteRepository noteRepository;
     private final UserRepository userRepository;
 
+    public NoteService(NoteRepository noteRepository) {
+        this.noteRepository = noteRepository;
+        this.userRepository = null;
+    }
+
+    @Autowired
     public NoteService(NoteRepository noteRepository, UserRepository userRepository) {
         this.noteRepository = noteRepository;
         this.userRepository = userRepository;
@@ -26,14 +33,27 @@ public class NoteService {
 
     public Note getNoteById(String id) {
         return noteRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Note not found"));
     }
 
     public List<Note> getNotesByUserId(String userId) {
-        if (userRepository.findById(userId).isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        if (userRepository != null && userRepository.findById(userId).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found");
         }
-        return noteRepository.findByUserId(userId);
+
+        List<Note> notes = noteRepository.findByUserId(userId);
+        if (notes.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No notes found for this user");
+        }
+        return notes;
+    }
+
+    public Note getNotesByTitle(String title) {
+        List<Note> notes = noteRepository.findByTitleContainingIgnoreCase(title);
+        if (notes.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No notes found");
+        }
+        return notes.get(0);
     }
 
     public Note createNote(Note note) {
@@ -42,16 +62,13 @@ public class NoteService {
 
     public Note updateNote(String id, Note note) {
         return noteRepository.update(id, note)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Note not found"));
     }
 
     public void deleteNote(String id) {
-        if (!noteRepository.deleteById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        boolean removed = noteRepository.deleteById(id);
+        if (!removed) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Note not found");
         }
-    }
-
-    public List<Note> getNotesByTitle(String titleQuery) {
-        return noteRepository.findByTitleContainingIgnoreCase(titleQuery);
     }
 }

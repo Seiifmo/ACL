@@ -2,6 +2,8 @@ package s55_2821.t_7.seif_mohamed.repositories;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Repository;
 import org.springframework.web.server.ResponseStatusException;
@@ -34,7 +36,7 @@ public class UserRepository {
         }
         this.jsonFile = resolvedJsonFile;
 
-        ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
+        ObjectMapper objectMapper = createObjectMapper();
         try {
             this.users = objectMapper.readValue(inputStream, new TypeReference<List<User>>() {});
         } catch (Exception e) {
@@ -43,6 +45,13 @@ public class UserRepository {
                     "Unable to parse users.json",
                     e);
         }
+    }
+
+    private ObjectMapper createObjectMapper() {
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.registerModule(new JavaTimeModule());
+        mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+        return mapper;
     }
 
     public List<User> findAll() {
@@ -69,7 +78,7 @@ public class UserRepository {
         }
         users.add(user);
         try {
-            new ObjectMapper().findAndRegisterModules().writeValue(jsonFile, users);
+            createObjectMapper().writeValue(jsonFile, users);
         } catch (Exception e) {
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
@@ -86,10 +95,9 @@ public class UserRepository {
         User user = existing.get();
         if (updated.getUsername() != null) user.setUsername(updated.getUsername());
         if (updated.getEmail() != null) user.setEmail(updated.getEmail());
-        if (updated.getCreatedAt() != null) user.setCreatedAt(updated.getCreatedAt());
 
         try {
-            new ObjectMapper().findAndRegisterModules().writeValue(jsonFile, users);
+            createObjectMapper().writeValue(jsonFile, users);
         } catch (Exception e) {
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
@@ -104,7 +112,7 @@ public class UserRepository {
         boolean removed = users.removeIf(u -> id != null && id.equals(u.getId()));
         if (removed) {
             try {
-                new ObjectMapper().findAndRegisterModules().writeValue(jsonFile, users);
+                createObjectMapper().writeValue(jsonFile, users);
             } catch (Exception e) {
                 throw new ResponseStatusException(
                         HttpStatus.INTERNAL_SERVER_ERROR,
