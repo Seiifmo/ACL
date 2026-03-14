@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    container_name: 55-2821_container
+    ports:
+      - "2821:8080"
+    environment:
+      USER_NAME: Compose_Seif_Mohamed
+      ID: Compose_55_2821
