@@ -1,7 +1,7 @@
 package s55_2821.t_7.seif_mohamed.repositories;
 
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Repository;
 import org.springframework.web.server.ResponseStatusException;
@@ -26,12 +26,16 @@ public class NoteRepository {
                     HttpStatus.INTERNAL_SERVER_ERROR,
                     "Unable to read notes.json");
         }
+
+        java.io.File resolvedJsonFile;
         try {
-            this.jsonFile = new java.io.File(getClass().getResource("/notes.json").toURI());
+            resolvedJsonFile = new java.io.File(getClass().getResource("/notes.json").toURI());
         } catch (Exception e) {
-            this.jsonFile = new java.io.File("/data/notes.json");
+            resolvedJsonFile = new java.io.File("/data/notes.json");
         }
-        ObjectMapper objectMapper = new ObjectMapper();
+        this.jsonFile = resolvedJsonFile;
+
+        ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
         try {
             this.notes = objectMapper.readValue(inputStream, new TypeReference<List<Note>>() {});
         } catch (Exception e) {
@@ -73,7 +77,7 @@ public class NoteRepository {
         }
         notes.add(note);
         try {
-            new ObjectMapper().writeValue(jsonFile, notes);
+            new ObjectMapper().findAndRegisterModules().writeValue(jsonFile, notes);
         } catch (Exception e) {
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
@@ -86,19 +90,22 @@ public class NoteRepository {
     public Optional<Note> update(String id, Note updated) {
         Optional<Note> existing = findById(id);
         if (existing.isEmpty()) return Optional.empty();
+
         Note note = existing.get();
         if (updated.getTitle() != null) note.setTitle(updated.getTitle());
         if (updated.getContent() != null) note.setContent(updated.getContent());
         if (updated.getUserId() != null) note.setUserId(updated.getUserId());
         if (updated.getCreatedAt() != null) note.setCreatedAt(updated.getCreatedAt());
+
         try {
-            new ObjectMapper().writeValue(jsonFile, notes);
+            new ObjectMapper().findAndRegisterModules().writeValue(jsonFile, notes);
         } catch (Exception e) {
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
                     "Unable to write notes.json",
                     e);
         }
+
         return Optional.of(note);
     }
 
@@ -106,7 +113,7 @@ public class NoteRepository {
         boolean removed = notes.removeIf(n -> id != null && id.equals(n.getId()));
         if (removed) {
             try {
-                new ObjectMapper().writeValue(jsonFile, notes);
+                new ObjectMapper().findAndRegisterModules().writeValue(jsonFile, notes);
             } catch (Exception e) {
                 throw new ResponseStatusException(
                         HttpStatus.INTERNAL_SERVER_ERROR,

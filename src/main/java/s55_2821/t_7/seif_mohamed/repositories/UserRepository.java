@@ -1,7 +1,7 @@
 package s55_2821.t_7.seif_mohamed.repositories;
 
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Repository;
 import org.springframework.web.server.ResponseStatusException;
@@ -25,12 +25,16 @@ public class UserRepository {
                     HttpStatus.INTERNAL_SERVER_ERROR,
                     "Unable to read users.json");
         }
+
+        java.io.File resolvedJsonFile;
         try {
-            this.jsonFile = new java.io.File(getClass().getResource("/users.json").toURI());
+            resolvedJsonFile = new java.io.File(getClass().getResource("/users.json").toURI());
         } catch (Exception e) {
-            this.jsonFile = new java.io.File("/data/users.json");
+            resolvedJsonFile = new java.io.File("/data/users.json");
         }
-        ObjectMapper objectMapper = new ObjectMapper();
+        this.jsonFile = resolvedJsonFile;
+
+        ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
         try {
             this.users = objectMapper.readValue(inputStream, new TypeReference<List<User>>() {});
         } catch (Exception e) {
@@ -65,7 +69,7 @@ public class UserRepository {
         }
         users.add(user);
         try {
-            new ObjectMapper().writeValue(jsonFile, users);
+            new ObjectMapper().findAndRegisterModules().writeValue(jsonFile, users);
         } catch (Exception e) {
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
@@ -78,18 +82,21 @@ public class UserRepository {
     public Optional<User> update(String id, User updated) {
         Optional<User> existing = findById(id);
         if (existing.isEmpty()) return Optional.empty();
+
         User user = existing.get();
         if (updated.getUsername() != null) user.setUsername(updated.getUsername());
         if (updated.getEmail() != null) user.setEmail(updated.getEmail());
         if (updated.getCreatedAt() != null) user.setCreatedAt(updated.getCreatedAt());
+
         try {
-            new ObjectMapper().writeValue(jsonFile, users);
+            new ObjectMapper().findAndRegisterModules().writeValue(jsonFile, users);
         } catch (Exception e) {
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
                     "Unable to write users.json",
                     e);
         }
+
         return Optional.of(user);
     }
 
@@ -97,7 +104,7 @@ public class UserRepository {
         boolean removed = users.removeIf(u -> id != null && id.equals(u.getId()));
         if (removed) {
             try {
-                new ObjectMapper().writeValue(jsonFile, users);
+                new ObjectMapper().findAndRegisterModules().writeValue(jsonFile, users);
             } catch (Exception e) {
                 throw new ResponseStatusException(
                         HttpStatus.INTERNAL_SERVER_ERROR,
