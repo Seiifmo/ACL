@@ -2,7 +2,9 @@ package s55_2821.t_7.seif_mohamed.controllers;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import s55_2821.t_7.seif_mohamed.models.Note;
 import s55_2821.t_7.seif_mohamed.models.User;
+import s55_2821.t_7.seif_mohamed.services.NoteService;
 import s55_2821.t_7.seif_mohamed.services.UserService;
 
 import java.util.List;
@@ -12,9 +14,11 @@ import java.util.List;
 public class UserController {
 
     private final UserService userService;
+    private final NoteService noteService;
 
-    public UserController(UserService userService) {
+    public UserController(UserService userService, NoteService noteService) {
         this.userService = userService;
+        this.noteService = noteService;
     }
 
     @GetMapping
@@ -46,5 +50,10 @@ public class UserController {
     @GetMapping("/search")
     public User searchByUsername(@RequestParam String username) {
         return userService.getUserByUsername(username);
+    }
+
+    @GetMapping("/{id}/notes")
+    public List<Note> getNotesByUserId(@PathVariable String id) {
+        return noteService.getNotesByUserId(id);
     }
 }
